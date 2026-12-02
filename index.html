@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#176b50">
+<title>Mi Almacén</title>
+<link rel="manifest" href="manifest.webmanifest">
+<style>
+:root{--green:#176b50;--green2:#e8f3ee;--bg:#f4f7f5;--ink:#17231e;--muted:#66756d;--line:#dce6e0;--red:#a52b2b}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px system-ui,-apple-system,Segoe UI,sans-serif}
+header{background:var(--green);color:white;padding:18px 16px 14px;position:sticky;top:0;z-index:5}
+header h1{font-size:22px;margin:0}header p{margin:4px 0 0;font-size:13px;opacity:.9}
+nav{display:flex;gap:7px;overflow:auto;padding:10px;background:white;border-bottom:1px solid var(--line);position:sticky;top:70px;z-index:4}
+nav button,.btn{border:0;border-radius:10px;padding:10px 13px;background:var(--green2);color:var(--green);font-weight:650;white-space:nowrap}
+nav button.active,.btn.primary{background:var(--green);color:white}
+main{max-width:900px;margin:auto;padding:15px}
+.panel{display:none}.panel.active{display:block}
+.card{background:white;border:1px solid var(--line);border-radius:14px;padding:15px;margin:0 0 13px;box-shadow:0 2px 8px #173b2910}
+h2{font-size:19px;margin:0 0 12px}h3{font-size:16px;margin:0 0 8px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px}
+.stat{background:var(--green2);border-radius:12px;padding:13px}.stat b{display:block;font-size:25px;color:var(--green)}
+label{display:block;font-size:13px;font-weight:650;margin:10px 0 5px;color:#42534a}
+input,select,textarea{width:100%;padding:11px;border:1px solid #cbd9d1;border-radius:9px;font:inherit;background:white;color:var(--ink)}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+button{cursor:pointer}.danger{background:#fbeaea;color:var(--red)}.muted{color:var(--muted);font-size:13px}
+table{width:100%;border-collapse:collapse;font-size:14px}th,td{text-align:left;padding:9px 7px;border-bottom:1px solid var(--line);vertical-align:top}th{color:var(--muted);font-size:12px}
+.item{display:flex;justify-content:space-between;gap:12px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}.item:last-child{border:0}
+.pill{background:var(--green2);color:var(--green);border-radius:20px;padding:3px 8px;font-size:12px;white-space:nowrap}
+.hidden{display:none!important}
+@media(max-width:520px){.row{grid-template-columns:1fr}nav{top:68px}main{padding:10px}}
+</style>
+</head>
+<body>
+<header><h1>Mi Almacén</h1><p>Gestión local de artículos y movimientos · Los datos permanecen en este dispositivo</p></header>
+<nav id="tabs">
+<button class="active" data-tab="inicio">Inicio</button><button data-tab="articulos">Artículos</button><button data-tab="movimientos">Movimientos</button><button data-tab="consumos">Consumos</button><button data-tab="historial">Historial</button><button data-tab="datos">Copia de seguridad</button>
+</nav>
+<main>
+<section id="inicio" class="panel active">
+<div class="card"><h2>Resumen</h2><div class="grid"><div class="stat"><b id="nArt">0</b>Artículos</div><div class="stat"><b id="nStock">0</b>Unidades en stock</div><div class="stat"><b id="nMov">0</b>Movimientos</div></div></div>
+<div class="card"><h3>Stock bajo</h3><div id="lowStock" class="muted">No hay artículos con stock bajo.</div></div>
+<div class="card"><p class="muted">Esta primera versión guarda los datos en el almacenamiento del navegador de este teléfono. Exporta copias de seguridad periódicamente.</p></div>
+</section>
+<section id="articulos" class="panel">
+<div class="card"><h2>Nuevo artículo</h2>
+<form id="articleForm">
+<div class="row"><div><label>Código</label><input id="code" placeholder="Ej. A001"></div><div><label>Nombre del artículo *</label><input id="name" required placeholder="Nombre"></div></div>
+<div class="row"><div><label>Unidad</label><input value="unidades" disabled></div><div><label>Stock inicial</label><input id="initial" type="number" min="0" step="1" value="0"></div></div>
+<label>Stock mínimo (aviso)</label><input id="minimum" type="number" min="0" step="1" value="0">
+<div class="actions"><button class="btn primary">Guardar artículo</button></div></form></div>
+<div class="card"><h2>Artículos registrados</h2><div id="articleList"></div></div>
+</section>
+<section id="movimientos" class="panel">
+<div class="card"><h2>Entrada o salida</h2><form id="movementForm">
+<label>Artículo</label><select id="moveArticle" required></select>
+<div class="row"><div><label>Tipo</label><select id="moveType"><option value="entrada">Entrada</option><option value="salida">Salida</option></select></div><div><label>Cantidad (unidades)</label><input id="moveQty" type="number" min="1" step="1" required></div></div>
+<label>Fecha</label><input id="moveDate" type="date" required>
+<label>Observaciones</label><input id="moveNote" placeholder="Opcional">
+<div class="actions"><button class="btn primary">Registrar movimiento</button></div></form></div>
+</section>
+<section id="consumos" class="panel">
+<div class="card"><h2>Consumo por servicio</h2><form id="consumeForm">
+<label>Artículo</label><select id="consumeArticle" required></select>
+<div class="row"><div><label>Servicio / departamento</label><input id="service" required placeholder="Ej. Urgencias"></div><div><label>Cantidad (unidades)</label><input id="consumeQty" type="number" min="1" step="1" required></div></div>
+<label>Fecha</label><input id="consumeDate" type="date" required>
+<label>Observaciones</label><input id="consumeNote" placeholder="Opcional">
+<div class="actions"><button class="btn primary">Registrar consumo</button></div></form></div>
+</section>
+<section id="historial" class="panel">
+<div class="card"><h2>Historial de movimientos</h2><p class="muted">Se conservan los movimientos de los últimos cinco años.</p><div class="row"><div><label>Desde</label><input id="filterFrom" type="date"></div><div><label>Hasta</label><input id="filterTo" type="date"></div></div><div class="actions"><button class="btn" id="filterBtn" type="button">Filtrar</button><button class="btn" id="clearFilter" type="button">Quitar filtro</button></div><div style="overflow:auto;margin-top:12px"><table><thead><tr><th>Fecha</th><th>Artículo</th><th>Tipo</th><th>Cantidad</th><th>Servicio / nota</th></tr></thead><tbody id="historyRows"></tbody></table></div></div>
+</section>
+<section id="datos" class="panel">
+<div class="card"><h2>Copia de seguridad</h2><p>Exporta los artículos y movimientos a un archivo JSON. Guárdalo fuera del navegador para no perderlo si cambias de teléfono o borras los datos.</p><div class="actions"><button class="btn primary" id="exportBtn">Exportar copia</button><label class="btn" for="importFile" style="margin:0">Importar copia</label><input class="hidden" id="importFile" type="file" accept="application/json"></div><p class="muted" id="backupMsg"></p></div>
+<div class="card"><h3>Privacidad</h3><p class="muted">La aplicación no envía los artículos ni los movimientos a ningún servidor. Los datos se guardan en el navegador de este dispositivo. Si borras los datos de Chrome, puedes perderlos: realiza copias de seguridad.</p></div>
+</section>
+</main>
+<script>
+const KEY='miAlmacen_v1';
+let db=JSON.parse(localStorage.getItem(KEY)||'{"articles":[],"movements":[]}');
+const $=id=>document.getElementById(id);
+const today=()=>new Date().toISOString().slice(0,10);
+['moveDate','consumeDate'].forEach(id=>$(id).value=today());
+function save(){const cutoff=new Date();cutoff.setFullYear(cutoff.getFullYear()-5);const min=cutoff.toISOString().slice(0,10);db.movements=db.movements.filter(m=>m.date>=min);localStorage.setItem(KEY,JSON.stringify(db));render();}
+function stock(id){return db.movements.filter(m=>m.articleId===id).reduce((s,m)=>s+(m.type==='entrada'?m.qty:-m.qty),db.articles.find(a=>a.id===id)?.initial||0)}
+function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function render(){
+$('nArt').textContent=db.articles.length;$('nStock').textContent=db.articles.reduce((s,a)=>s+stock(a.id),0);$('nMov').textContent=db.movements.length;
+$('articleList').innerHTML=db.articles.length?db.articles.map(a=>`<div class="item"><div><b>${esc(a.name)}</b><div class="muted">${esc(a.code||'Sin código')} · ${esc(a.id)}</div></div><span class="pill">${stock(a.id)} uds.</span></div>`).join(''):'<p class="muted">Todavía no hay artículos.</p>';
+const opts='<option value="">Selecciona un artículo</option>'+db.articles.map(a=>`<option value="${a.id}">${esc(a.name)} (${stock(a.id)} uds.)</option>`).join('');
+$('moveArticle').innerHTML=opts;$('consumeArticle').innerHTML=opts;
+const low=db.articles.filter(a=>stock(a.id)<=a.minimum);$('lowStock').innerHTML=low.length?low.map(a=>`<div class="item"><b>${esc(a.name)}</b><span class="pill">${stock(a.id)} / mínimo ${a.minimum}</span></div>`).join(''):'No hay artículos con stock bajo.';
+showHistory();
+}
+function showHistory(){let rows=[...db.movements].sort((a,b)=>b.date.localeCompare(a.date));const f=$('filterFrom').value,t=$('filterTo').value;if(f)rows=rows.filter(m=>m.date>=f);if(t)rows=rows.filter(m=>m.date<=t);$('historyRows').innerHTML=rows.map(m=>{const a=db.articles.find(x=>x.id===m.articleId);return `<tr><td>${m.date}</td><td>${esc(a?.name||'Artículo eliminado')}</td><td>${m.type==='entrada'?'Entrada':m.type==='consumo'?'Consumo':'Salida'}</td><td>${m.qty}</td><td>${esc([m.service,m.note].filter(Boolean).join(' · '))}</td></tr>`}).join('')||'<tr><td colspan="5" class="muted">Sin movimientos.</td></tr>'}
+$('tabs').addEventListener('click',e=>{const b=e.target.closest('button[data-tab]');if(!b)return;document.querySelectorAll('nav button').forEach(x=>x.classList.toggle('active',x===b));document.querySelectorAll('.panel').forEach(x=>x.classList.toggle('active',x.id===b.dataset.tab));});
+$('articleForm').addEventListener('submit',e=>{e.preventDefault();const name=$('name').value.trim();if(!name)return;db.articles.push({id:crypto.randomUUID(),code:$('code').value.trim(),name,initial:Math.max(0,Number($('initial').value)||0),minimum:Math.max(0,Number($('minimum').value)||0)});e.target.reset();$('initial').value=0;$('minimum').value=0;save();alert('Artículo guardado.');});
+function addMove(type,articleId,qty,date,note,service=''){if(!articleId||!Number.isInteger(qty)||qty<1)throw Error('Selecciona un artículo e indica una cantidad válida.');if(type!=='entrada'&&stock(articleId)<qty)throw Error('No hay stock suficiente para esa operación.');db.movements.push({id:crypto.randomUUID(),articleId,type,qty,date,note,service});save();}
+$('movementForm').addEventListener('submit',e=>{e.preventDefault();try{addMove($('moveType').value,$('moveArticle').value,Number($('moveQty').value),$('moveDate').value,$('moveNote').value);e.target.reset();$('moveDate').value=today();alert('Movimiento registrado.');}catch(err){alert(err.message)}});
+$('consumeForm').addEventListener('submit',e=>{e.preventDefault();try{addMove('consumo',$('consumeArticle').value,Number($('consumeQty').value),$('consumeDate').value,$('consumeNote').value,$('service').value.trim());e.target.reset();$('consumeDate').value=today();alert('Consumo registrado.');}catch(err){alert(err.message)}});
+$('filterBtn').onclick=showHistory;$('clearFilter').onclick=()=>{$('filterFrom').value='';$('filterTo').value='';showHistory()};
+$('exportBtn').onclick=()=>{const blob=new Blob([JSON.stringify(db,null,2)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='mi-almacen-copia-'+today()+'.json';a.click();URL.revokeObjectURL(a.href);$('backupMsg').textContent='Copia exportada.'};
+$('importFile').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const d=JSON.parse(await f.text());if(!Array.isArray(d.articles)||!Array.isArray(d.movements))throw Error();if(!confirm('La importación sustituirá los datos actuales. ¿Continuar?'))return;db=d;save();$('backupMsg').textContent='Copia importada.';}catch{$('backupMsg').textContent='No se pudo importar ese archivo.'}e.target.value=''};
+if('serviceWorker'in navigator && location.protocol.startsWith('http'))navigator.serviceWorker.register('./sw.js').catch(()=>{});
+render();
+</script>
+</body></html>
